@@ -4,6 +4,7 @@ const { generateNumOTP, otpExpireTime } = require("../helpers/allGenarator")
 const sendMail = require("../helpers/sendMail")
 const bcrypt = require('bcrypt');
 const authModel = require("../models/authModel");
+var jwt = require('jsonwebtoken');
 // ------------------------register controller------------------------
 const register_controller = async (req , res)=>{
     try{
@@ -106,8 +107,24 @@ const login_controller = async (req , res)=>{
 
          const match = await bcrypt.compare(password, exisistUser.password);
          if(match == false) return res.status(401).send('Wrong password')
-         console.log(match)
-            res.send('login success')
+
+
+            const token = jwt.sign({
+            email:exisistUser.email,
+            userRole:exisistUser.userRole
+            },
+            process.env.jwt_secret,
+            { expiresIn: '1h' });
+
+            const userInfo = {
+                userName:exisistUser.userName,
+                email:exisistUser.email,
+                phone:exisistUser.phone,
+                address:exisistUser.address,
+                avatar:exisistUser.avatar
+            }
+
+            res.status(200).send({userInfo:userInfo ,accessToken:token})
     }
     catch(err){
         res.status(500).send('Internal Server Error')
