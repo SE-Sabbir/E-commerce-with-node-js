@@ -14,6 +14,12 @@ const register_controller = async (req , res)=>{
             if(!emailRegex.test(email)) return res.status(401).send('email is not valid')
             if(password.length < 6 || password.length > 12) return res.status(401).send('password choose between 6 to 12 letters')
             if(!passwordRegex.test(password)) return res.status(401).send('Please enter a Strong Password')
+            
+            const exisistuser = await authModel.findOne({email})
+            if(exisistuser) return res.status(401).send('user already exisit')
+
+
+
         const sendOtp = generateNumOTP()
         sendMail(email , 'Verify OTP' , otpTemplate(userName , sendOtp) )
         
@@ -28,11 +34,84 @@ const register_controller = async (req , res)=>{
             otp:sendOtp,
             expireOtpTime:otpExpireTime()
         }).save()
-        res.status(200).send("Registration succesful")
+        res.status(200).send(`Registration succesfull and OTP send to ${email}`)
     }
     catch(err){
         console.log(err)
         res.status(500).send('Internal server error')
     }
 }
-module.exports = register_controller
+// ----------------------Verify OTP Controller---------------------------
+const verify_otp = async (req , res)=>{
+    try{
+            const {otp} = req.body
+    const currentTime = new Date().toLocaleTimeString()
+
+    if(!otp) return res.status(404).send('otp is required')
+    const exisistOtp = await authModel.findOne({otp})
+
+    if(!exisistOtp) return res.status(401).send('otp is not valid')
+    if( currentTime > exisistOtp.expireOtpTime) return res.status(401).send('otp time expired')
+    
+        exisistOtp.otp = null
+        exisistOtp.expireOtpTime = null
+        exisistOtp.isverified = true
+
+        await exisistOtp.save()
+
+    
+    
+    res.status(200).send(exisistOtp)
+    }
+    catch(err){
+        res.status(500).send(err)
+    }
+}
+// -------------------------Resend Otp verification-------------------------------
+const resend_otp = async (req , res)=>{
+    try{
+        const {email} = req.body
+        if(!emailRegex.test(email)) return res.status(401).send('email is not valid')
+
+        const exisistuser = await authModel.findOne({email})
+        if(!exisistuser) return res.status(401).send('User not find Please Register first')
+
+        const otp = generateNumOTP()
+        const expireTime = otpExpireTime()
+
+        exisistuser.otp = otp
+        exisistuser.expireOtpTime = expireTime
+        await exisistuser.save()
+
+        sendMail(email , 'Resend Verify OTP' , otpTemplate(exisistuser.userName , otp) )
+
+        res.status(200).send('Resend otp send succesfull')
+            // res.status(200).send('Resend otp send succesful')
+
+    }
+    catch(err){
+        res.status(500).send('Internal Server Error')
+    }
+}
+// ------------------------Login Controller---------------------------
+const login_controller = async (req , res)=>{
+    try{
+        const {email , password} = req.body
+
+        if(!emailRegex.test(email)) return res.status(401).send('email is not valid')
+        if(!passwordRegex.test(password)) return res.status(401).send('Password is not valid')
+
+        const exisistUser = await authModel.findOne({email})
+        if(!exisistUser) return res.status(401).send('User not registerd Please Create an account')
+
+         const match = await bcrypt.compare(password, exisistUser.password);
+         if(match == false) return res.status(401).send('Wrong password')
+         console.log(match)
+            res.send('login success')
+    }
+    catch(err){
+        res.status(500).send('Internal Server Error')
+    }
+}
+
+module.exports = {register_controller , verify_otp , resend_otp , login_controller }
