@@ -1,9 +1,10 @@
 import axios from "axios";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { Slide, toast } from "react-toastify";
 
 const OtpVerification = () => {
+
   const [inputData, setInputData] = useState({
     otp:""
   });
@@ -12,6 +13,34 @@ const OtpVerification = () => {
     verifyotpError : "border-gray-300"
   });
 
+  // -------Start Countdown Timer------
+  const [timeLeft , setTimeLeft] = useState(10)
+  const [canResend , setCanResend] = useState(false)
+
+
+    useEffect(() => {
+    if (timeLeft <= 0) {
+      setCanResend(true);
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setTimeLeft((prev) => prev - 1);
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [timeLeft]);
+
+  // Format time to MM:SS
+  const formatTime = () => {
+    const min = Math.floor(timeLeft / 60)
+      .toString()
+      .padStart(2, "0");
+    const sec = (timeLeft % 60).toString().padStart(2, "0");
+    return `${min}:${sec}`;
+  };
+
+// -----------Button ---------------
   const navigate = useNavigate()
   const handelSubmit = (e) => {
     e.preventDefault()
@@ -88,12 +117,19 @@ const OtpVerification = () => {
         </button>
 
         {/* Resend */}
-        <p className="text-center text-gray-600 text-sm mt-4">
+        {canResend?
+        <p className="text-center text-gray-600 text-sm mt-4 ">
           Didn’t receive the code?
-          <a href={'/resendotp'} className="text-blue-600 font-semibold hover:underline cursor-pointer">
+            <a href={'/resendotp'} className="text-blue-600 font-semibold pl-2 hover:underline cursor-pointer">
             Resend
           </a>
         </p>
+          :
+        <p className="text-center text-gray-600 text-sm mt-4 ">
+          Resend OTP in
+          <span className="font-poppins font-semibold text-blue-600 pl-2 ">{formatTime()}</span>
+        </p>
+        }
       </div>
     </div>
   );
