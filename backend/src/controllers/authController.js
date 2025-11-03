@@ -46,7 +46,6 @@ const register_controller = async (req , res)=>{
 const verify_otp = async (req , res)=>{
     try{
     const {otp} = req.body
-    console.log(otp)
     const currentTime = new Date().toLocaleTimeString()
 
     if(!otp) return res.status(404).send('otp is required')
@@ -73,6 +72,7 @@ const verify_otp = async (req , res)=>{
 const resend_otp = async (req , res)=>{
     try{
         const {email} = req.body
+        console.log(req.body)
         if(!emailRegex.test(email)) return res.status(401).send('email is not valid')
 
         const exisistuser = await authModel.findOne({email})
@@ -104,7 +104,7 @@ const login_controller = async (req , res)=>{
         if(!passwordRegex.test(password)) return res.status(401).send('Password is not valid')
 
         const exisistUser = await authModel.findOne({email})
-        if(!exisistUser) return res.status(401).send('User not registerd Please Create an account')
+        if(!exisistUser) return res.status(401).send('User not registerd')
 
          const match = await bcrypt.compare(password, exisistUser.password);
          if(match == false) return res.status(401).send('Wrong password')

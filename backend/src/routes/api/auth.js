@@ -5,7 +5,7 @@ const authApi = express.Router()
 
 authApi.post('/register' , register_controller)
 authApi.post('/verifyotp' , verify_otp)
-authApi.get('/resendotp' , resend_otp)
+authApi.post('/resendotp' , resend_otp)
 authApi.post('/login' , login_controller)
 
 
