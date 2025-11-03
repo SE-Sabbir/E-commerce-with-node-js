@@ -1,40 +1,122 @@
+import axios from "axios";
 import React, { useState } from "react";
+import { useNavigate } from "react-router";
+import { Slide, toast } from "react-toastify";
 
 const Login = () => {
-    const [DataOutput , setInputData] = useState("It is input Data")
 
-    const [showText , setShowText] = useState('')
+  const [formData , setFormData] = useState({
+    email: "",
+    password: ""
+  })
 
-    const handelSubmit =()=>{
+  const [formError , setFormError] = useState({
+    emailError: "border-gray-300 ",
+    passwordError: "border-gray-300 "
+  })
 
-        setShowText(DataOutput)
-        
+  const navigate = useNavigate()
+    const handelSubmit =(e)=>{
+      e.preventDefault();
+      if(!formData.email) {
+        setFormError((prev)=>({...prev , emailError:"border-red-500"}))
+      }
+      if(!formData.password) {
+        setFormError((prev)=>({...prev , passwordError:"border-red-500"}))
+      }
+
+    // ---------------send Data to backend-----------------
+    axios.post('http://localhost:8000/auth/login' , formData)
+    .then((res)=>{
+      console.log(res.data)
+      navigate('/')
+
+       toast.success('Login Successful', {
+        position: "top-right",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+        transition: Slide,
+        });
+    })
+    .catch((err)=>{
+      console.log(err.response.data)
+
+      toast.error(err.response.data, {
+      position: "top-center",
+      autoClose: 5000,
+      hideProgressBar: false,
+      closeOnClick: false,
+      pauseOnHover: true,
+      draggable: true,
+      progress: undefined,
+      theme: "dark",
+      transition: Slide,
+      });
+    })
+
     }
   return (
     <>
-      <div className=" w-full h-screen flex justify-center items-center bg-gray-100 ">
-        <div className="w-[500px] shadow-lg bg-[#ffffff] rounded-2xl p-5 ">
-          <h1 className="font-poppins text-4xl font-semibold mb-4 ">
-            Login Input
-          </h1>
-          {/* login input box */}
-          <div className="w-full border rounded-2xl py-3 px-2 ">
+      <div className="w-full h-screen flex items-center justify-center bg-gray-100">
+      <div className="bg-white shadow-xl rounded-xl p-8 w-full max-w-md">
+        <h2 className="font-poppins text-2xl font-semibold text-center mb-6 text-gray-800">
+          Login Here
+        </h2>
+
+        <form onSubmit={handelSubmit} className="space-y-5">
+          {/* Email */}
+          <div>
+            <label className="block font-poppins text-gray-600 font-medium mb-1">
+              Email Address
+            </label>
             <input
-              type="text"
-              onChange={((e)=>(setInputData(e.target.value)))}
-              placeholder="Enter your password"
-              className="w-full focus:outline-none"
+              type="email"
+              placeholder="Enter your email"
+              onChange={(e)=>{
+                setFormData((prev)=>({...prev , email:e.target.value}));
+                setFormError((prev)=>({...prev , emailError:"border-gray-300"}))
+              }}
+              className={`w-full px-4 py-2 rounded-lg border ${formError.emailError} focus:ring-1 focus:ring-blue-500 outline-none`}
             />
           </div>
-          {/* button */}
-          <button onClick={handelSubmit} className="w-[200px] h-[50px] font-poppins font-semibold text-xl rounded-2xl text-[#ffffff] bg-[#92b8f1] mt-5 ">
+          {/* Password */}
+          <div>
+            <label className="block font-poppins text-gray-600 font-medium mb-1">
+              Password
+            </label>
+            <input
+              type="password"
+              placeholder="Enter password"
+              onChange={(e)=>{
+                setFormData((prev)=>({...prev , password:e.target.value}));
+                setFormError((prev)=>({...prev , passwordError:"border-gray-300"}))
+              }}
+              className={`w-full px-4 py-2 rounded-lg border ${formError.passwordError} focus:ring-1 focus:ring-blue-500 outline-none`}
+            />
+          </div>
+
+          {/* Submit Button */}
+          <button
+            type="submit"
+            className="w-full bg-blue-600 hover:bg-blue-500 font-poppins text-white py-2 rounded-lg font-semibold"
+          >
             Login
           </button>
-          <div className=" mt-5">
-            <p className="font-poppins font-normal text-lg ">ShowText: {showText}</p>
-          </div>
-        </div>
+        </form>
+
+        <p className="font-poppins text-center text-gray-600 text-sm mt-4">
+          Didn't have any account?{" "}
+          <a href="/register" className="text-blue-600 font-semibold hover:underline cursor-pointer">
+            Register
+          </a>
+        </p>
       </div>
+    </div>
     </>
   );
 };

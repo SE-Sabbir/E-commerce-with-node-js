@@ -1,5 +1,6 @@
 import axios from "axios";
 import React, { useState } from "react";
+import { useNavigate } from "react-router";
 import { Slide, toast } from "react-toastify";
 
 const OtpVerification = () => {
@@ -11,6 +12,7 @@ const OtpVerification = () => {
     verifyotpError : "border-gray-300"
   });
 
+  const navigate = useNavigate()
   const handelSubmit = (e) => {
     e.preventDefault()
     if(!inputData.otp){
@@ -20,6 +22,7 @@ const OtpVerification = () => {
     axios.post('http://localhost:8000/auth/verifyotp' , inputData )
     .then((res)=>{
         console.log(res.data)
+        navigate('/login')
 
         toast.success(res.data, {
         position: "top-right",
@@ -86,10 +89,10 @@ const OtpVerification = () => {
 
         {/* Resend */}
         <p className="text-center text-gray-600 text-sm mt-4">
-          Didn’t receive the code?{" "}
-          <span className="text-blue-600 font-semibold hover:underline cursor-pointer">
+          Didn’t receive the code?
+          <a href={'/resendotp'} className="text-blue-600 font-semibold hover:underline cursor-pointer">
             Resend
-          </span>
+          </a>
         </p>
       </div>
     </div>

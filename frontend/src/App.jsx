@@ -7,6 +7,7 @@ import Register from './pages/Register'
 import { ToastContainer } from 'react-toastify'
 import OtpVerification from './pages/OtpVerification'
 import Login from './pages/Login'
+import ResendOtp from './pages/ResendOtp'
 
 const App = () => {
   const myRoute = createBrowserRouter(createRoutesFromElements(
@@ -16,6 +17,7 @@ const App = () => {
     </Route>
     <Route path='/register' element={<Register/>}/>
     <Route path='/otpverification' element={<OtpVerification/>}/>
+    <Route path='/resendotp' element={<ResendOtp/>}/>
     <Route path='/login' element={<Login/>}/>
   </Route>
   ))

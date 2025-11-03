@@ -19,6 +19,7 @@ const Register = () => {
     passwordError: "border-gray-300 ",
     addressError: "border-gray-300 ",
   });
+  
   const navigate = useNavigate()
   const handelSubmit = (e) => {
     e.preventDefault();
@@ -189,7 +190,7 @@ const Register = () => {
 
         <p className="font-poppins text-center text-gray-600 text-sm mt-4">
           Already have an account?{" "}
-          <a className="text-blue-600 font-semibold hover:underline cursor-pointer">
+          <a href="/login" className="text-blue-600 font-semibold hover:underline cursor-pointer">
             Login
           </a>
         </p>
