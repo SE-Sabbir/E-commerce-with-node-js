@@ -5,6 +5,13 @@ const sendMail = require("../helpers/sendMail")
 const bcrypt = require('bcrypt');
 const authModel = require("../models/authModel");
 var jwt = require('jsonwebtoken');
+const cloudinary = require('cloudinary')
+// Configuration
+    cloudinary.config({ 
+        cloud_name: 'dxr5inpsy', 
+        api_key: '288775511976338', 
+        api_secret: 'eUJZp8lk54P0zf5mKM9WncCrWPw' // Click 'View API Keys' above to copy your API secret
+    });
 // ------------------------register controller------------------------
 const register_controller = async (req , res)=>{
     try{
@@ -109,13 +116,13 @@ const login_controller = async (req , res)=>{
          const match = await bcrypt.compare(password, exisistUser.password);
          if(match == false) return res.status(401).send('Wrong password')
 
-
+        // ---------jwt token------
             const token = jwt.sign({
             email:exisistUser.email,
             userRole:exisistUser.userRole
             },
             process.env.jwt_secret,
-            { expiresIn: '1h' });
+            { expiresIn: '2' });
 
             const userInfo = {
                 userName:exisistUser.userName,
@@ -131,5 +138,40 @@ const login_controller = async (req , res)=>{
         res.status(500).send('Internal Server Error')
     }
 }
+// -----------------------update profile-------------------------
+const update_profile =async (req ,res)=>{
+    try{
+        const {userName , email , newemail , phone , password , avatar , address} = req.body
 
-module.exports = {register_controller , verify_otp , resend_otp , login_controller }
+        const exisistUser = await authModel.findOne({email})
+        if(userName) exisistUser.userName = userName
+        if(newemail) exisistUser.email = newemail
+        if(phone) exisistUser.phone = phone
+        if(password) exisistUser.password = password
+        if(address) exisistUser.address = address
+        if(req.file.path) {
+            // Upload an image
+            const uploadResult = await cloudinary.uploader
+            .upload(
+                req.file.path, {
+                    public_id: 'shoes',
+                }
+            )
+            .catch((error) => {
+                console.log(error);
+            });
+            
+            console.log(uploadResult.url);
+    
+        }
+
+        // await exisistUser.save()
+
+        res.status(200).send(exisistUser)
+    }
+    catch(err){
+        res.status(500).send(`Internal Server Error ${err}`)
+    }
+}
+
+module.exports = {register_controller , verify_otp , resend_otp , login_controller , update_profile }
