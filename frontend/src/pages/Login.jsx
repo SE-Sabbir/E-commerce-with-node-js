@@ -2,6 +2,7 @@ import axios from "axios";
 import React, { useState } from "react";
 import { useNavigate } from "react-router";
 import { Slide, toast } from "react-toastify";
+import Cookies from 'js-cookie'
 
 const Login = () => {
 
@@ -28,8 +29,10 @@ const Login = () => {
     // ---------------send Data to backend-----------------
     axios.post('http://localhost:8000/auth/login' , formData)
     .then((res)=>{
-      console.log(res.data)
+      console.log(res)
       navigate('/')
+
+      Cookies.set('token' , res.data.accessToken )
 
        toast.success('Login Successful', {
         position: "top-right",

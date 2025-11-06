@@ -6,9 +6,6 @@ import { RxDashboard } from "react-icons/rx";
 import { VscCircleSmall } from "react-icons/vsc";
 
 
-
-
-
 const Sidebar = () => {
 
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -17,7 +14,7 @@ const Sidebar = () => {
 
   return (
 
-    <div className="flex">
+    <div className="flex h-screen">
       {/* Sidebar */}
       <aside className="w-60 h-screen bg-white border-r border-gray-200 fixed p-5">
         <h2 className="text-lg font-semibold mb-6">SABBIR E-Commerce</h2>
