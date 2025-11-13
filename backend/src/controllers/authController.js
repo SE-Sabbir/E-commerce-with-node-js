@@ -5,8 +5,8 @@ const sendMail = require("../helpers/sendMail")
 const bcrypt = require('bcrypt');
 const authModel = require("../models/authModel");
 var jwt = require('jsonwebtoken');
-const cloudinary = require('cloudinary')
-// Configuration
+const cloudinary = require('cloudinary').v2
+// -----Cloudinary Configuration----
     cloudinary.config({ 
         cloud_name: 'dxr5inpsy', 
         api_key: '288775511976338', 
