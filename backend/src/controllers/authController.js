@@ -45,7 +45,6 @@ const register_controller = async (req , res)=>{
         res.status(200).send(`Registration succesfull and OTP send to ${email}`)
     }
     catch(err){
-        console.log(err)
         res.status(500).send('Internal server error')
     }
 }
@@ -102,6 +101,30 @@ const resend_otp = async (req , res)=>{
         res.status(500).send('Internal Server Error')
     }
 }
+// ------------------------Reset Password Controller------------------
+const reset_password = async (req , res)=>{
+    try{
+        const {newpassword , confirmpassword} = req.body
+        if(!newpassword || !confirmpassword) return res.status(404).send('All fields required')
+        if(newpassword.length < 6 || newpassword.length > 12) return res.status(401).send('password choose between 6 to 12 letters')
+        if(newpassword !== confirmpassword) return res.status(401).send('Password and Confirm Password not match')
+        if(!passwordRegex.test(newpassword)) return res.status(401).send('Please enter a Strong Password')
+
+        const hasPassword = await bcrypt.hash(newpassword, 10);
+
+        await authModel.findOneAndUpdate({email},{password:hasPassword})
+        
+
+
+
+
+
+        res.status(200).send('Password Reset Successfull')
+    }
+    catch(err){
+        res.status(500).send('Internal Server Error')
+    }
+}
 // ------------------------Login Controller---------------------------
 const login_controller = async (req , res)=>{
     try{
@@ -122,7 +145,7 @@ const login_controller = async (req , res)=>{
             userRole:exisistUser.userRole
             },
             process.env.jwt_secret,
-            { expiresIn: '2' });
+            { expiresIn: '2h' });
 
             const userInfo = {
                 userName:exisistUser.userName,
@@ -174,4 +197,4 @@ const update_profile =async (req ,res)=>{
     }
 }
 
-module.exports = {register_controller , verify_otp , resend_otp , login_controller , update_profile }
+module.exports = {register_controller , verify_otp , resend_otp ,reset_password , login_controller , update_profile }
