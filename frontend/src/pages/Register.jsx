@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router";
 import { Slide, toast } from "react-toastify";
 
+
 const Register = () => {
   const [formData, setFormData] = useState({
     userName: "",

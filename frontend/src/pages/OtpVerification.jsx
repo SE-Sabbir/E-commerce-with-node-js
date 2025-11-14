@@ -14,7 +14,7 @@ const OtpVerification = () => {
   });
 
   // -------Start Countdown Timer------
-  const [timeLeft , setTimeLeft] = useState(180)
+  const [timeLeft , setTimeLeft] = useState(10)
   const [canResend , setCanResend] = useState(false)
 
 

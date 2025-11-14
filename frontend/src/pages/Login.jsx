@@ -1,9 +1,8 @@
 import axios from "axios";
 import React, { useState } from "react";
 import { useNavigate } from "react-router";
-import { Slide, toast } from "react-toastify";
 import Cookies from 'js-cookie'
-
+import { Slide, toast } from "react-toastify";
 const Login = () => {
 
   const [formData , setFormData] = useState({
@@ -101,6 +100,7 @@ const Login = () => {
               }}
               className={`w-full px-4 py-2 rounded-lg border ${formError.passwordError} focus:ring-1 focus:ring-blue-500 outline-none`}
             />
+            <a href="/forgotresendotp" className="flex justify-end text-blue-700 font-normal hover:underline cursor-pointer" >Forgot password</a>
           </div>
 
           {/* Submit Button */}

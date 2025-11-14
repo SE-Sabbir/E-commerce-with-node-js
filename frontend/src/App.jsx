@@ -4,11 +4,16 @@ import { createBrowserRouter, createRoutesFromElements, Route, RouterProvider } 
 import LayoutOne from './Layouts/LayoutOne'
 import Home from './pages/Home'
 import Register from './pages/Register'
-import { ToastContainer } from 'react-toastify'
 import OtpVerification from './pages/OtpVerification'
 import Login from './pages/Login'
 import ResendOtp from './pages/ResendOtp'
 import ProfileSetting from './pages/ProfileSetting'
+import ForgotResendOtp from './pages/ForgotResendOtp'
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import ForgotPassword from './pages/ForgotPassword'
+import ForgotOtpVerification from './pages/ForgotOtpVerification'
+
 
 const App = () => {
   const myRoute = createBrowserRouter(createRoutesFromElements(
@@ -20,6 +25,9 @@ const App = () => {
     <Route path='/otpverification' element={<OtpVerification/>}/>
     <Route path='/resendotp' element={<ResendOtp/>}/>
     <Route path='/login' element={<Login/>}/>
+    <Route path='/forgotresendotp' element={<ForgotResendOtp/>}/>
+    <Route path='/forgototpverification' element={<ForgotOtpVerification/>}/>
+    <Route path='/forgotpassword' element={<ForgotPassword/>}/>
     <Route path='/profilesetting' element={<ProfileSetting/>}/>
   </Route>
   ))
