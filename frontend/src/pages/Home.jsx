@@ -4,8 +4,10 @@ import ProfileSetting from './ProfileSetting'
 
 const Home = () => {
   return (
-    <div>
-      Home
+    <div className='w-full h-screen bg-[#dfdfdf] '>
+      <h2 className='w-full h-screen flex justify-center items-center text-white text-8xl ' >
+      Dashboard Home
+      </h2>
     </div>
   )
 }

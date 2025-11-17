@@ -39,7 +39,7 @@ const TopNavbar = () => {
             className="flex items-center gap-2 pr-2 pl-1 h-9 rounded-md hover:bg-gray-100 transition"
           >
             <img
-              src="https://i.pravatar.cc/300" // temporary avatar
+              src="https://res.cloudinary.com/dxr5inpsy/image/upload/v1762429229/profile_img.png" // temporary avatar
               alt="avatar"
               className="w-8 h-8 rounded-full border border-gray-200"
             />

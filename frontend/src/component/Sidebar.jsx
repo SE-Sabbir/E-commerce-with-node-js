@@ -4,6 +4,9 @@ import { IoIosArrowDown } from "react-icons/io";
 import { FaRegUser } from "react-icons/fa";
 import { RxDashboard } from "react-icons/rx";
 import { VscCircleSmall } from "react-icons/vsc";
+import { CgUserList } from "react-icons/cg";
+import { Link } from 'react-router';
+
 
 
 const Sidebar = () => {
@@ -21,9 +24,9 @@ const Sidebar = () => {
 
         {/* Dashboard Menu */}
         <div className="mb-2">
-          <div className=" flex items-center gap-2 py-2 px-3 rounded font-medium  hover:bg-[#32CD32] cursor-pointer">
+          <Link to="/" className=" flex items-center gap-2 py-2 px-3 rounded font-medium  hover:bg-[#32CD32] cursor-pointer">
             <RxDashboard/>Dashboard
-          </div>
+          </Link>
         </div>
 
         {/* User Profile with Dropdown */}
@@ -38,9 +41,9 @@ const Sidebar = () => {
 
           {isDropdownOpen && (
             <div className="mt-1 ml-5 ">
-              <div className="flex items-center py-2 px-3 rounded hover:bg-[#32CD32] cursor-pointer font-medium text-sm text-[#1f1e1e]">
+              <Link to="profilesetting" className="flex items-center py-2 px-3 rounded hover:bg-[#32CD32] cursor-pointer font-medium text-sm text-[#1f1e1e]">
                 <VscCircleSmall/>Profile Settings
-              </div>
+              </Link>
               <div className="flex items-center py-2 px-3 rounded hover:bg-[#32CD32] cursor-pointer font-medium text-sm text-[#1f1e1e]">
                 <VscCircleSmall/>Change Password
               </div>
@@ -49,6 +52,13 @@ const Sidebar = () => {
               </div>
             </div>
           )}
+        </div>
+
+                {/* Staff and Admin list */}
+        <div className="mb-2">
+          <Link to="/admin-staff-list" className=" flex items-center gap-2 py-2 px-3 rounded font-medium hover:bg-[#32CD32] cursor-pointer">
+            <CgUserList className='text-xl'/>Admin & Staff List
+          </Link>
         </div>
       </aside>
     </div>

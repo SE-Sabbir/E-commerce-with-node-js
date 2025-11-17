@@ -13,6 +13,7 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import ForgotPassword from './pages/ForgotPassword'
 import ForgotOtpVerification from './pages/ForgotOtpVerification'
+import AdminStaffList from './pages/AdminStaffList'
 
 
 const App = () => {
@@ -20,6 +21,8 @@ const App = () => {
   <Route>
     <Route path='/' element={<LayoutOne/>}>
     <Route index element={<Home/>}/>
+    <Route path='profilesetting' element={<ProfileSetting/>}/>
+    <Route path='admin-staff-list' element={<AdminStaffList/>}/>
     </Route>
     <Route path='/register' element={<Register/>}/>
     <Route path='/otpverification' element={<OtpVerification/>}/>
@@ -28,7 +31,6 @@ const App = () => {
     <Route path='/forgotresendotp' element={<ForgotResendOtp/>}/>
     <Route path='/forgototpverification' element={<ForgotOtpVerification/>}/>
     <Route path='/forgotpassword' element={<ForgotPassword/>}/>
-    <Route path='/profilesetting' element={<ProfileSetting/>}/>
   </Route>
   ))
   return (
