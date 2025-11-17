@@ -6,14 +6,39 @@ const bcrypt = require('bcrypt');
 const authModel = require("../models/authModel");
 var jwt = require('jsonwebtoken');
 const cloudinary = require('cloudinary').v2
+const fs = require('fs')
 // -----Cloudinary Configuration----
     cloudinary.config({ 
         cloud_name: 'dxr5inpsy', 
         api_key: '288775511976338', 
         api_secret: 'eUJZp8lk54P0zf5mKM9WncCrWPw' // Click 'View API Keys' above to copy your API secret
     });
-// ------------------------register controller------------------------
-const register_controller = async (req , res)=>{
+    // ------------------------Admin and Staff list controller------------------------
+    const get_all_StaffList = async (req , res) =>{
+        try{
+            const allList = await authModel.find()
+            res.status(200).send(allList)
+        }
+        catch(err){
+            res.status(500).send('Internal Server Error')
+        }
+    }
+    // ------------------------delete Staff controller------------------------
+    const delete_StaffList = async (req , res) =>{
+        try{
+            const {id} = req.params
+
+            await authModel.findByIdAndDelete({_id:id});
+            // await authModel.findOneAndDelete({email})
+            console.log('delete done')
+            res.status(200).send('Staff delete Successfull')
+        }
+        catch(err){
+            res.status(500).send('Internal Server Error')
+        }
+    }
+    // ------------------------register controller------------------------
+    const register_controller = async (req , res)=>{
     try{
         // _______getting info from body_________
         const {userName , email , phone , password , address} = req.body
@@ -105,6 +130,7 @@ const resend_otp = async (req , res)=>{
 const reset_password = async (req , res)=>{
     try{
         const {newpassword , confirmpassword} = req.body
+        const {email} = req.user
         if(!newpassword || !confirmpassword) return res.status(404).send('All fields required')
         if(newpassword.length < 6 || newpassword.length > 12) return res.status(401).send('password choose between 6 to 12 letters')
         if(newpassword !== confirmpassword) return res.status(401).send('Password and Confirm Password not match')
@@ -114,11 +140,6 @@ const reset_password = async (req , res)=>{
 
         await authModel.findOneAndUpdate({email},{password:hasPassword})
         
-
-
-
-
-
         res.status(200).send('Password Reset Successfull')
     }
     catch(err){
@@ -164,13 +185,16 @@ const login_controller = async (req , res)=>{
 // -----------------------update profile-------------------------
 const update_profile =async (req ,res)=>{
     try{
-        const {userName , email , newemail , phone , password , avatar , address} = req.body
+        const {userName , email , newemail , phone , newpassword , avatar , address} = req.body
 
+        if(newpassword.length < 6 || newpassword.length > 12) return res.status(401).send('password choose between 6 to 12 letters')
+        if(!passwordRegex.test(newpassword)) return res.status(401).send('Please enter a Strong Password')
+        const hasPassword = await bcrypt.hash(newpassword, 10);
         const exisistUser = await authModel.findOne({email})
         if(userName) exisistUser.userName = userName
         if(newemail) exisistUser.email = newemail
         if(phone) exisistUser.phone = phone
-        if(password) exisistUser.password = password
+        if(newpassword) exisistUser.password = hasPassword
         if(address) exisistUser.address = address
         if(req.file.path) {
             // Upload an image
@@ -188,13 +212,15 @@ const update_profile =async (req ,res)=>{
     
         }
 
-        // await exisistUser.save()
+        await exisistUser.save()
+        fs.unlink(req.file.path , (err)=>{if(err)console.log(err)}) 
 
         res.status(200).send(exisistUser)
     }
     catch(err){
+        console.log(err)
         res.status(500).send(`Internal Server Error ${err}`)
     }
 }
 
-module.exports = {register_controller , verify_otp , resend_otp ,reset_password , login_controller , update_profile }
+module.exports = {get_all_StaffList, delete_StaffList,register_controller , verify_otp , resend_otp ,reset_password , login_controller , update_profile }
