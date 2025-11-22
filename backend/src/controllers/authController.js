@@ -13,30 +13,6 @@ const fs = require('fs')
         api_key: '288775511976338', 
         api_secret: 'eUJZp8lk54P0zf5mKM9WncCrWPw' // Click 'View API Keys' above to copy your API secret
     });
-    // ------------------------Admin and Staff list controller------------------------
-    const get_all_StaffList = async (req , res) =>{
-        try{
-            const allList = await authModel.find()
-            res.status(200).send(allList)
-        }
-        catch(err){
-            res.status(500).send('Internal Server Error')
-        }
-    }
-    // ------------------------delete Staff controller------------------------
-    const delete_StaffList = async (req , res) =>{
-        try{
-            const {id} = req.params
-
-            await authModel.findByIdAndDelete({_id:id});
-            // await authModel.findOneAndDelete({email})
-            console.log('delete done')
-            res.status(200).send('Staff delete Successfull')
-        }
-        catch(err){
-            res.status(500).send('Internal Server Error')
-        }
-    }
     // ------------------------register controller------------------------
     const register_controller = async (req , res)=>{
     try{
@@ -166,7 +142,7 @@ const login_controller = async (req , res)=>{
             userRole:exisistUser.userRole
             },
             process.env.jwt_secret,
-            { expiresIn: '2h' });
+            { expiresIn: '1h' });
 
             const userInfo = {
                 userName:exisistUser.userName,
@@ -222,5 +198,64 @@ const update_profile =async (req ,res)=>{
         res.status(500).send(`Internal Server Error ${err}`)
     }
 }
+    // ------------------------Make Staff to Admin controller------------------------
+    const make_admin = async(req ,res)=>{
+        try{
+            const {staffId} = req.body
+            await authModel.findByIdAndUpdate(staffId , {userRole:'admin'})
+            res.status(200).send('Staff to Admin make successfull')
+        }
+        catch(err){
+            res.status(500).send(err)
+        }
+    }
+    // ------------------------Get User list controller------------------------
+    const get_allUserList = async(req , res)=>{
+        try{
+            const allUserList = await authModel.find({userRole:'user'})
+            res.status(200).send(allUserList)
+        }
+        catch(err){
+            res.status(500).send(err)
+        }
+    }
 
-module.exports = {get_all_StaffList, delete_StaffList,register_controller , verify_otp , resend_otp ,reset_password , login_controller , update_profile }
+    // ------------------------Find user list controller------------------------
+    const find_user = async (req , res)=>{
+        try{
+            const {findusername} = req.body
+            if(!findusername) return res.status(401).send('find user name required ')
+            const findresult = await authModel.find({userName:findusername})
+            if(findresult == '') return res.status(401).send('user not found')
+            res.status(200).send(findresult)
+        }
+        catch(err){
+            res.status(500).send(err)
+        }
+    }
+    // ------------------------Get Admin and Staff list controller------------------------
+    const get_all_StaffList = async (req , res) =>{
+        try{
+            const allAdminStaffList = await authModel.find()
+            res.status(200).send(allAdminStaffList)
+        }
+        catch(err){
+            res.status(500).send('Internal Server Error')
+        }
+    }
+    // ------------------------delete Staff controller------------------------
+    const delete_StaffList = async (req , res) =>{
+        try{
+            const {id} = req.params
+
+            await authModel.findByIdAndDelete({_id:id});
+            // await authModel.findOneAndDelete({email})
+            console.log('delete done')
+            res.status(200).send('Staff delete Successfull')
+        }
+        catch(err){
+            res.status(500).send('Internal Server Error')
+        }
+    }
+
+module.exports = {register_controller , verify_otp , resend_otp ,reset_password , login_controller , update_profile , get_allUserList,get_all_StaffList, delete_StaffList,make_admin , find_user }
