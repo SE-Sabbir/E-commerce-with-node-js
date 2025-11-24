@@ -19,5 +19,37 @@ const expireTime = new Date(now.getTime() + 3 * 60 * 1000);
 return expireTime.toLocaleTimeString();
 
 }
+// --------------- slug generator------------------------
+const generateslug=(title)=> {
+  if(!title) return "";
 
-module.exports = {generateNumOTP , otpExpireTime}
+  return title
+    .toString()                       // convert to string
+    .toLowerCase()                  // lowercase for SEO
+    .trim()
+    .normalize("NFD")                 // normalize accents
+    .replace(/[\u0300-\u036f]/g, "")  // remove diacritics
+    .replace(/&/g, "-and-")           // replace & with "and"
+    .replace(/[^a-zA-Z0-9]+/g, "-")   // replace non-alphanumeric with "-"
+    .replace(/^-+|-+$/g, "")          // trim - from start/end
+    .replace(/-+/g, "-");              // collapse multiple dashes
+}
+
+// -------------- SKU gererator------------------------
+const generateSKU=(title = "")=> {
+  const cleanPrefix = title
+  .toString()
+  .trim()
+  .replace(/[^A-Za-z0-9]/g, "")
+  .toUpperCase()
+  .slice(0, 4); // max 4 letters
+  const random = Math.floor(100000 + Math.random() * 900000); // 6-digit random number
+
+  return cleanPrefix
+    ? `${cleanPrefix}-${random}`
+    : `SKU-${random}`;
+}
+
+
+
+module.exports = {generateNumOTP , otpExpireTime , generateslug , generateSKU}
