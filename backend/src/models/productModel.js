@@ -6,7 +6,7 @@ const productSchema = new mongoose.Schema({
         required:true
     },
     thumbnail:{
-        type:true,
+        type:String,
         required:true
     },
     subImages:[
@@ -34,13 +34,14 @@ const productSchema = new mongoose.Schema({
     categoryId:{
         type:mongoose.Schema.ObjectId,
         required:true,
-        ref:'category'
+        ref:"category"
     },
     review:[
         {
             reviewId:{
                 type:mongoose.Schema.ObjectId,
-                ref:'auth'
+                default:null,
+                ref:"auth"
             },
             reviewType:{
                 type:String,
@@ -66,8 +67,8 @@ const productSchema = new mongoose.Schema({
     },
     adminApproval:{
             type:String,
-            default:'pending',
-            enum:['pending','approved','cancel']
+            enum:['pending','approved','cancel'],
+            default:'pending'
     },
     slug:{
         type:String,

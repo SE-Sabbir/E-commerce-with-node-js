@@ -1,4 +1,14 @@
+const { get } = require("mongoose");
 const { generateslug, generateSKU } = require("../helpers/allGenarator");
+const productModel = require("../models/productModel");
+const cloudinary = require('cloudinary').v2
+const fs = require('fs')
+// -----Cloudinary Configuration----
+    cloudinary.config({ 
+        cloud_name: 'dxr5inpsy', 
+        api_key: '288775511976338', 
+        api_secret: 'eUJZp8lk54P0zf5mKM9WncCrWPw'
+    });
 
 const product_Controller =async (req, res) => {
   try {
@@ -13,10 +23,32 @@ const product_Controller =async (req, res) => {
       stock
     } = req.body;
     // --------generate data
-    const slug = generateslug(title)
-    const sku = generateSKU(title)
+    const sluggen = generateslug(title)
+    const skugen = generateSKU(title)
+    // -------- get Image
+    const getThumbnail = req.files.thumbnail[0].path
+    const getSubImages = req.files.subImages?.map((item)=>{
+      return item.path
+    })
+    // -------- upload Image
+    const uploadThumbnail = await cloudinary.uploader.upload(getThumbnail , {public_id:Date.now() , folder:"productThumbnail"})
+    fs.unlink(req.files.thumbnail[0].path , (err)=>{if(err)console.log(err)})
     // -------send data
-    res.status(200).send('add product successfull')
+    await new productModel({
+      title,
+      thumbnail:uploadThumbnail.secure_url,
+      price,
+      varient,
+      categoryId,
+      review,
+      discountPrice,
+      tags,
+      stock,
+      slug:sluggen,
+      SKU:skugen,
+    }).save()
+
+    res.status(200).send( uploadThumbnail)
   } 
   catch (err) {
     console.log(err)
