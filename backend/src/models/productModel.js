@@ -33,21 +33,21 @@ const productSchema = new mongoose.Schema({
     ],
     categoryId:{
         type:mongoose.Schema.ObjectId,
-        required:true,
-        ref:"category"
+        ref:"category",
+        required:true
     },
     review:[
         {
             reviewId:{
                 type:mongoose.Schema.ObjectId,
-                default:null,
-                ref:"auth"
+                ref:"auth",
+                required:true
             },
             reviewType:{
                 type:String,
                 default:null
             }
-        },
+        }
     ],
     discountPrice:{
         type:String,

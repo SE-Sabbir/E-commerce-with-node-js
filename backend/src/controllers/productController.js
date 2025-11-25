@@ -22,25 +22,27 @@ const product_Controller =async (req, res) => {
       tags,
       stock
     } = req.body;
+    // --------Parse json fields
+    const getReview = JSON.parse(review)
+    const getVarient = JSON.parse(varient)
     // --------generate data
     const sluggen = generateslug(title)
     const skugen = generateSKU(title)
-    // -------- get Image
+    // // -------- get Image
     const getThumbnail = req.files.thumbnail[0].path
     const getSubImages = req.files.subImages?.map((item)=>{
       return item.path
     })
     // -------- upload Image
     const uploadThumbnail = await cloudinary.uploader.upload(getThumbnail , {public_id:Date.now() , folder:"productThumbnail"})
-    fs.unlink(req.files.thumbnail[0].path , (err)=>{if(err)console.log(err)})
     // -------send data
     await new productModel({
       title,
-      thumbnail:uploadThumbnail.secure_url,
+      thumbnail:uploadThumbnail.url,
       price,
-      varient,
+      review:getReview,
       categoryId,
-      review,
+      varient:getVarient,
       discountPrice,
       tags,
       stock,
@@ -48,7 +50,8 @@ const product_Controller =async (req, res) => {
       SKU:skugen,
     }).save()
 
-    res.status(200).send( uploadThumbnail)
+    fs.unlink(req.files.thumbnail[0].path , (err)=>{if(err)console.log(err)})
+    res.status(200).send('product add successfull')
   } 
   catch (err) {
     console.log(err)
