@@ -1,4 +1,3 @@
-const { get } = require("mongoose");
 const { generateslug, generateSKU } = require("../helpers/allGenarator");
 const productModel = require("../models/productModel");
 const cloudinary = require("cloudinary").v2;
@@ -9,7 +8,7 @@ cloudinary.config({
   api_key: "288775511976338",
   api_secret: "eUJZp8lk54P0zf5mKM9WncCrWPw",
 });
-
+// ---------------- Upload Product Controller------------------
 const product_Controller = async (req, res) => {
   try {
     const {
@@ -74,4 +73,56 @@ const product_Controller = async (req, res) => {
   }
 };
 
-module.exports = { product_Controller };
+// ----------------Product Status Update Controller------------------
+const update_Status = async(req , res)=>{
+  try{
+    const {productId , productStatus} = req.body
+    if(!productId) return res.status(401).send('Product Id Required')
+    if(productStatus !== "approved" && productStatus !== "cancel") return res.status(401).send('Please Select approved or cancel')
+
+    const findProduct = await productModel.findByIdAndUpdate(productId , {adminApproval:productStatus})
+    
+    if(!findProduct) return res.status(404).send('Product not found on this Product Id')
+      res.status(200).send('Product Status Update Successfull')
+  }
+  catch(err){
+    res.status(500).send(`Internal Server Error${err}`)
+  }
+}
+// ----------------Delete Product Controller------------------
+const delete_product = async(req , res)=>{
+  try{
+    const {productId} = req.body
+    if(!productId) return res.status(401).send('Product Id Required')
+    await productModel.findByIdAndDelete(productId)
+  res.status(200).send('Product Delete Successfull')
+  }
+  catch(err){
+    res.status(500).send(`Internal Server Error${err}`)
+  }
+}
+
+// ----------------Get Dashboard Product Controller------------------
+const dashboard_product =async (req , res)=>{
+  try{
+    const {filterProduct} = req.body
+    // -----filter by category or all
+    const filterBy = {}
+    if(filterProduct != "all") filterBy.categoryId = filterProduct
+    // -----getting product limit
+    const {limit , page} = req.query
+    // -----setting product limit PerPage
+    const limitPerPage = limit || 5
+    const skipProduct = limitPerPage*(page-1)
+
+    const showProduct = await productModel.find(filterBy).limit(limitPerPage).skip(skipProduct)
+  res.status(200).send(showProduct)
+  }
+  catch(err){
+        res.status(500).send(`Internal Server Error${err}`)
+  }
+}
+
+
+
+module.exports = { product_Controller , update_Status , delete_product , dashboard_product };
