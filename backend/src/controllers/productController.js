@@ -105,18 +105,46 @@ const delete_product = async(req , res)=>{
 // ----------------Get Dashboard Product Controller------------------
 const dashboard_product =async (req , res)=>{
   try{
+    // -----getting data from client
     const {filterProduct} = req.body
+    const {limit , page ,minPrice , maxPrice , sortBy} = req.query
     // -----filter by category or all
     const filterBy = {}
-    if(filterProduct != "all") filterBy.categoryId = filterProduct
-    // -----getting product limit
-    const {limit , page} = req.query
+    const sortByPrice = {}
     // -----setting product limit PerPage
-    const limitPerPage = limit || 5
-    const skipProduct = limitPerPage*(page-1)
+    const limitPerPage = limit || 5  //--set limit per page
+    const skipProduct = limitPerPage*(page-1)  //--set skip product with limit per page
+    if(minPrice && maxPrice) filterBy.discountPrice = {$gte:minPrice , $lte:maxPrice} //--set min&max price
+    if(filterProduct != "all") filterBy.categoryId = filterProduct //--filter product category id or all
+    if(sortBy == 'ASC') sortByPrice.discountPrice = 1 //--filter price sortBy low to high
+    if(sortBy == 'DASC') sortByPrice.discountPrice = -1 //--filter price sortBy high to low
 
-    const showProduct = await productModel.find(filterBy).limit(limitPerPage).skip(skipProduct)
-  res.status(200).send(showProduct)
+    const showProduct = await productModel.find(filterBy).limit(limitPerPage).skip(skipProduct).sort(sortByPrice).select('discountPrice')
+    res.status(200).send(showProduct)
+  }
+  catch(err){
+        res.status(500).send(`Internal Server Error${err}`)
+  }
+}
+// ----------------Get Public Product Controller------------------
+const public_product =async (req , res)=>{
+  try{
+    // -----getting data from client
+    const {filterProduct} = req.body
+    const {limit , page ,minPrice , maxPrice , sortBy} = req.query
+    // -----filter by category or all
+    const filterBy = {adminApproval:"approved"}
+    const sortByPrice = {}
+    // -----setting product limit PerPage
+    const limitPerPage = limit || 5  //--set limit per page
+    const skipProduct = limitPerPage*(page-1)  //--set skip product with limit per page
+    if(minPrice && maxPrice) filterBy.discountPrice = {$gte:minPrice , $lte:maxPrice} //--set min&max price
+    if(filterProduct != "all") filterBy.categoryId = filterProduct //--filter product category id or all
+    if(sortBy == 'ASC') sortByPrice.discountPrice = 1 //--filter price sortBy low to high
+    if(sortBy == 'DASC') sortByPrice.discountPrice = -1 //--filter price sortBy high to low
+
+    const showProduct = await productModel.find(filterBy).limit(limitPerPage).skip(skipProduct).sort(sortByPrice).select('discountPrice')
+    res.status(200).send(showProduct.length)
   }
   catch(err){
         res.status(500).send(`Internal Server Error${err}`)
@@ -125,4 +153,4 @@ const dashboard_product =async (req , res)=>{
 
 
 
-module.exports = { product_Controller , update_Status , delete_product , dashboard_product };
+module.exports = { product_Controller , update_Status , delete_product , dashboard_product , public_product };

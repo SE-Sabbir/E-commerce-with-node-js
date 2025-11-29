@@ -26,7 +26,7 @@ const productSchema = new mongoose.Schema({
                 default:null
             },
             extraPrice:{
-                type:String,
+                type:Number,
                 default:null
             }
         }
@@ -50,7 +50,7 @@ const productSchema = new mongoose.Schema({
         }
     ],
     discountPrice:{
-        type:String,
+        type:Number,
         default:null
     },
     tags:{
@@ -62,7 +62,7 @@ const productSchema = new mongoose.Schema({
         required:true
     },
     SKU:{
-        type:String,
+        type:Number,
         required:true
     },
     adminApproval:{
