@@ -151,14 +151,18 @@ const public_product =async (req , res)=>{
         res.status(500).send(`Internal Server Error${err}`)
   }
 }
+
 // ----------------Review Product Controller------------------
 const review_product = async(req , res)=>{
   try{
+    // ------get data from body
     const {productId , reviewComment} = req.body
-    if(!mongoose.Types.ObjectId.isValid(reviewComment.reviewId)) return res.status(404).send('Invalid reviewer User Id')
-    const exisitProduct = await productModel.findById(productId)
-    exisitProduct.review.push(reviewComment)
-    exisitProduct.save()
+    // ------set review
+    if(!mongoose.Types.ObjectId.isValid(reviewComment.reviewId)) return 
+    res.status(404).send('Invalid reviewer User Id') //--reviewer id check
+    const exisitProduct = await productModel.findById(productId) //--product find
+    exisitProduct.review.push(reviewComment)  //--product push and update
+    exisitProduct.save()  //--product save to db
     res.status(200).send('review add successfull')
   }
   catch(err){
