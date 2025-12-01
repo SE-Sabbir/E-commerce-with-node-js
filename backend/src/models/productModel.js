@@ -43,6 +43,10 @@ const productSchema = new mongoose.Schema({
                 ref:"auth",
                 required:true
             },
+            rate:{
+                type:String,
+                default:null
+            },
             reviewType:{
                 type:String,
                 default:null
@@ -62,7 +66,7 @@ const productSchema = new mongoose.Schema({
         required:true
     },
     SKU:{
-        type:Number,
+        type:String,
         required:true
     },
     adminApproval:{

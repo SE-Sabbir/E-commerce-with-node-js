@@ -1,3 +1,4 @@
+const { default: mongoose } = require("mongoose");
 const { generateslug, generateSKU } = require("../helpers/allGenarator");
 const productModel = require("../models/productModel");
 const cloudinary = require("cloudinary").v2;
@@ -150,7 +151,21 @@ const public_product =async (req , res)=>{
         res.status(500).send(`Internal Server Error${err}`)
   }
 }
+// ----------------Review Product Controller------------------
+const review_product = async(req , res)=>{
+  try{
+    const {productId , reviewComment} = req.body
+    if(!mongoose.Types.ObjectId.isValid(reviewComment.reviewId)) return res.status(404).send('Invalid reviewer User Id')
+    const exisitProduct = await productModel.findById(productId)
+    exisitProduct.review.push(reviewComment)
+    exisitProduct.save()
+    res.status(200).send('review add successfull')
+  }
+  catch(err){
+    res.status(500).send(`Internal Server Error${err}`)
+  }
+}
 
 
 
-module.exports = { product_Controller , update_Status , delete_product , dashboard_product , public_product };
+module.exports = { product_Controller , update_Status , delete_product , dashboard_product , public_product , review_product };

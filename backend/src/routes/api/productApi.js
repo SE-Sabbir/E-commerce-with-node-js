@@ -1,5 +1,5 @@
 const express = require('express')
-const { product_Controller, update_Status, delete_product, dashboard_product, public_product } = require('../../controllers/productController')
+const { product_Controller, update_Status, delete_product, dashboard_product, public_product, review_product } = require('../../controllers/productController')
 const productApi = express.Router()
 const multer  = require('multer')
 const jwtVerification = require('../../middlewares/jwtVerification')
@@ -12,5 +12,6 @@ productApi.post('/update-productstatus' , jwtVerification , checkRole(['admin'])
 productApi.delete('/delete-product' , jwtVerification , checkRole(['admin']), delete_product)
 productApi.get('/dashboard-product' ,jwtVerification , checkRole(['admin' , 'staff']) , dashboard_product)
 productApi.get('/public-product' , public_product)
+productApi.patch('/review-product' , review_product)
 
 module.exports = productApi
