@@ -40,4 +40,21 @@ const add_to_cart = async(req , res)=>{
     }
 }
 
-module.exports = {add_to_cart}
+// ---------------------------delete cart item controller-----------------------------
+const delete_cart = async(req , res)=>{
+    try{
+        const {creatorId , productId} = req.body
+        if(!creatorId || !productId) return res.status(404).send('creator id and product id required')
+
+        await cartModel.updateOne(
+            {creatorId},{$pull:{cartItem:{_id:productId}}}
+        )
+        res.status(200).send('cart item delete success')
+    }
+    catch(err){
+        res.status(500).send(`Internal Server Erro ${err}`)
+    }
+}
+
+
+module.exports = {add_to_cart , delete_cart}
