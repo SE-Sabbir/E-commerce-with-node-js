@@ -11,17 +11,22 @@ const add_to_cart = async(req , res)=>{
         if(exisistcart){
             cartItem.map((item)=>{
                 const exisistproduct = exisistcart.cartItem.find(
-                    (dbcart)=> dbcart.varient == item.varient
+                    (dbcart)=> dbcart.productId == item.productId
                 )
                 if(exisistproduct){
-                    exisistproduct.qty += 1
+                    if(exisistproduct.varient == item.varient){
+                        exisistproduct.qty += 1
+                    }
+                    else{
+                        exisistcart.cartItem.push(item)
+                    }
                 }
                 else{
                     exisistcart.cartItem.push(item)
                 }
             })
             await exisistcart.save()
-            return res.status(200).send('update product cart')
+            return res.status(200).send('updated product cart')
         }
 
         await new cartModel({
