@@ -4,20 +4,29 @@ const productModel = require("../models/productModel")
 // ---------------------------add to cart controller-----------------------------
 const add_to_cart = async(req , res)=>{
     try{
-        const{creatorId , productId , varient , qty} = req.body
-        const exisitProduct = await cartModel.findOne({productId})
-        if(exisitProduct){
-            if(varient != exisitProduct.varient) exisitProduct.varient.push(varient[0])
-                exisitProduct.qty = exisitProduct.qty + 1
-                exisitProduct.save()
-                return res.status(200).send('not match')
+        const{creatorId , cartItem} = req.body
+        if(!creatorId || !cartItem) return res.status(404).send('creator id and cartItem required')
+        const exisistcart = await cartModel.findOne({creatorId})
+
+        if(exisistcart){
+            cartItem.map((item)=>{
+                const exisistproduct = exisistcart.cartItem.find(
+                    (dbcart)=> dbcart.varient == item.varient
+                )
+                if(exisistproduct){
+                    exisistproduct.qty += 1
+                }
+                else{
+                    exisistcart.cartItem.push(item)
+                }
+            })
+            await exisistcart.save()
+            return res.status(200).send('update product cart')
         }
-        
+
         await new cartModel({
             creatorId,
-            productId,
-            varient,
-            qty
+            cartItem
         }).save()
         res.status(200).send('add to cart success')
     }

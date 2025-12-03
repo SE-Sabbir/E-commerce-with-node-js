@@ -158,8 +158,7 @@ const review_product = async(req , res)=>{
     // ------get data from body
     const {productId , reviewComment} = req.body
     // ------set review
-    if(!mongoose.Types.ObjectId.isValid(reviewComment.reviewId)) return 
-    res.status(404).send('Invalid reviewer User Id') //--reviewer id check
+    if(!mongoose.Types.ObjectId.isValid(reviewComment.reviewId)) return res.status(404).send('Invalid reviewer User Id') //--reviewer id check
     const exisitProduct = await productModel.findById(productId) //--product find
     exisitProduct.review.push(reviewComment)  //--product push and update
     exisitProduct.save()  //--product save to db
