@@ -59,14 +59,14 @@ const delete_cart = async(req , res)=>{
 const get_cart = async(req , res)=>{
     try{
         const{creatorId} = req.body
-
+        // ---find product with userId and populate them with select
         const exisistcartdata = await cartModel.findOne({creatorId}).populate({path:'cartItem.productId' , select:'title thumbnail discountPrice'})
-
-        // const sum = exisistcartdata.cartItem.reduce((hate , nextNo)=>{
-        //     return hate + nextNo.productId.discountPrice
-        // },0)
-
-        res.status(200).send(sum)
+        
+        // ---cart product price calculate with reduce
+        const sum = exisistcartdata.cartItem.reduce((hate , nextNo)=>{
+            return hate + (nextNo.productId.discountPrice * nextNo.qty)  //---total qty price sum
+        },0)
+        res.status(200).send({cartItem:exisistcartdata , total:sum})
     }
     catch(err){
         console.log(err)
