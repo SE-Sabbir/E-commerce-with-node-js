@@ -12,17 +12,14 @@ const add_to_cart = async(req , res)=>{
         if(exisistcart){
             cartItem.map((item)=>{
                 const exisistproduct = exisistcart.cartItem.find(
-                    (dbcart)=> dbcart.productId == item.productId   //--- check db product Id and new add product Id match
+                    (dbcart)=> dbcart.productId == item.productId && dbcart.varient == item.varient  //--- check db product Id and new add product Id match
                 )
                 if(exisistproduct){
-                    if(exisistproduct.varient == item.varient){   //---check product varient
-                        exisistproduct.qty += 1  //---product qty increase
-                    }
-                    else{
-                        exisistcart.cartItem.push(item)   //---add to new item on cartItem
-                    }
+                    console.log('kaj hocca')
+                    exisistproduct.qty += 1
                 }
                 else{
+                    console.log('kaj hocca na')
                     exisistcart.cartItem.push(item)   //---product id not match then add to new item on cartItem
                 }
             })
@@ -54,9 +51,28 @@ const delete_cart = async(req , res)=>{
         res.status(200).send('cart item delete success')
     }
     catch(err){
-        res.status(500).send(`Internal Server Erro ${err}`)
+        res.status(500).send(`Internal Server Error ${err}`)
+    }
+}
+
+// ---------------------------get cart item controller-----------------------------
+const get_cart = async(req , res)=>{
+    try{
+        const{creatorId} = req.body
+
+        const exisistcartdata = await cartModel.findOne({creatorId}).populate({path:'cartItem.productId' , select:'title thumbnail discountPrice'})
+
+        // const sum = exisistcartdata.cartItem.reduce((hate , nextNo)=>{
+        //     return hate + nextNo.productId.discountPrice
+        // },0)
+
+        res.status(200).send(sum)
+    }
+    catch(err){
+        console.log(err)
+        res.status(500).send(`Internal Server Error ${err}`)
     }
 }
 
 
-module.exports = {add_to_cart , delete_cart}
+module.exports = {add_to_cart , delete_cart , get_cart}
