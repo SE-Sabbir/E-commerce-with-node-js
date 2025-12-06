@@ -148,7 +148,18 @@ const public_product =async (req , res)=>{
     res.status(200).send(showProduct.length)
   }
   catch(err){
-        res.status(500).send(`Internal Server Error${err}`)
+    res.status(500).send(`Internal Server Error${err}`)
+  }
+}
+// ----------------Get single Product Controller------------------
+const get_single_product = async (req , res)=>{
+  try{
+    const {slug} = req.params
+    const exisitProduct = await productModel.findOne({slug})
+    res.status(200).send(exisitProduct)
+  }
+  catch(err){
+    res.status(500).send(`Internal Server Error${err}`)
   }
 }
 
@@ -171,4 +182,4 @@ const review_product = async(req , res)=>{
 
 
 
-module.exports = { product_Controller , update_Status , delete_product , dashboard_product , public_product , review_product };
+module.exports = { product_Controller , update_Status , delete_product , dashboard_product , public_product , get_single_product , review_product };
