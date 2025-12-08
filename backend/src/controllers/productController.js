@@ -154,8 +154,8 @@ const public_product =async (req , res)=>{
 // ----------------Get single Product Controller------------------
 const get_single_product = async (req , res)=>{
   try{
-    const {slug} = req.params
-    const exisitProduct = await productModel.findOne({slug})
+    const {slug} = req.params  //---getting data from client
+    const exisitProduct = await productModel.findOne({slug}) //--- find product from db with slug
     res.status(200).send(exisitProduct)
   }
   catch(err){

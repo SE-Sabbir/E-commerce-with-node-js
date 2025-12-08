@@ -16,7 +16,7 @@ const add_to_cart = async(req , res)=>{
                 )
                 if(exisistproduct){
                     console.log('kaj hocca')
-                    exisistproduct.qty += 1
+                    exisistproduct.qty += 1  //--- if found exisisproduct then incease qty number +1
                 }
                 else{
                     console.log('kaj hocca na')
