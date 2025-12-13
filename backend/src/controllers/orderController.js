@@ -10,10 +10,11 @@ const checkout_controller = async(req , res)=>{
         
         if(!emailRegex.test(email)) return res.status(401).send('This email is not valid')
         
-        let cuponData = 0
-        if(cupon){cuponData = await cuponModel.findOne({cuponName:cupon})}
-        console.log(cuponData)
-        if(!cupon) return res.status(401).send('cupon is not valid')
+        let cuponData = null
+        if(cupon){
+            cuponData = await cuponModel.findOne({cuponName:cupon})
+            if(!cuponData) return res.status(401).send('cupon is not valid')
+        }
         // -----delivery charge according the district
         let deliveryCharge = 80
         if(city !== 'Dhaka') deliveryCharge = 120
@@ -23,9 +24,10 @@ const checkout_controller = async(req , res)=>{
             return hate + (nextValue.productId.discountPrice*nextValue.qty)
         },0)
         console.log(checkoutSum)
-        const totalPrice = (checkoutSum+deliveryCharge)-cuponData.discountPrice
+        const discount = cuponData?.discountPrice || 0
+        const totalPrice = (checkoutSum+deliveryCharge)-discount
         console.log(totalPrice)
-        res.status(200).send(existCartPrice)
+        res.status(200).json({productInfo:existCartPrice , productPrice:checkoutSum , deliveryCharge , cuponDiscount:discount , totalPrice})
     }
     catch(err){
         res.status(500).send(`Internal Server Error ${err}`)
