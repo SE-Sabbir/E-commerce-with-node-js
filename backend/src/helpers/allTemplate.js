@@ -119,8 +119,17 @@ const otpTemplate =(userName , randomOtp)=>{
 }
 
 // ----------------------------order checkout invoce----------------------------
-const orderInvoice = (customerName , customerEmail , customerPhone , customerAddress , city , customerOrderId , existProductCart , checkoutSum , deliveryCharge , discount , totalPrice)=>{
-  return `<!DOCTYPE html>
+const orderInvoice = (customerName , customerEmail , customerPhone , customerAddress , city , customerOrderId , cartItems , checkoutSum , deliveryCharge , discount , totalPrice)=>{
+ const productRows = cartItems.map(item => `
+    <tr>
+      <td>${item.productId?.title || "Product"}</td>
+      <td align="center">${item.qty}</td>
+      <td align="right">৳ ${item.productId?.discountPrice || 0}</td>
+      <td align="right">৳ ${(item.productId?.discountPrice || 0) * item.qty}</td>
+    </tr>
+  `).join("")
+
+return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -171,12 +180,7 @@ const orderInvoice = (customerName , customerEmail , customerPhone , customerAdd
                 </thead>
                 <tbody>
                   <!-- Repeat this row for each product -->
-                  <tr>
-                    <td>{{productName}}</td>
-                    <td align="center">{{quantity}}</td>
-                    <td align="right">৳ {{price}}</td>
-                    <td align="right">৳ {{itemTotal}}</td>
-                  </tr>
+                  ${productRows}
                 </tbody>
               </table>
             </td>

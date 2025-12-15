@@ -31,10 +31,10 @@ const checkout_controller = async(req , res)=>{
         const totalPrice = (checkoutSum+deliveryCharge)-discount
         console.log(totalPrice)
 
-        console.log(existProductCart)
         // -----send purchase invoce to email
         const customerOrderId = generateOrderId()
-        sendMail(customerEmail , 'Order Invoice' , orderInvoice(customerName ,customerEmail , customerPhone , customerAddress , city , customerOrderId , existProductCart , checkoutSum , deliveryCharge , discount , totalPrice) )
+        const cartItems = existProductCart.cartItem
+        sendMail(customerEmail , 'Order Invoice' , orderInvoice(customerName ,customerEmail , customerPhone , customerAddress , city , customerOrderId , cartItems , checkoutSum , deliveryCharge , discount , totalPrice) )
         
 
         res.status(200).json({productInfo:existProductCart , productPrice:checkoutSum , deliveryCharge , cuponDiscount:discount , totalPrice})
