@@ -118,5 +118,112 @@ const otpTemplate =(userName , randomOtp)=>{
 </html>`
 }
 
+// ----------------------------order checkout invoce----------------------------
+const orderInvoice = (customerName , customerEmail , customerPhone , customerAddress , city , customerOrderId , existProductCart , checkoutSum , deliveryCharge , discount , totalPrice)=>{
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Order Invoice</title>
+</head>
+<body style="margin:0; padding:0; background:#f4f6f8; font-family: Arial, sans-serif;">
 
-module.exports = {otpTemplate}
+  <table width="100%" cellpadding="0" cellspacing="0">
+    <tr>
+      <td align="center" style="padding:20px 0;">
+        
+        <!-- Invoice Container -->
+        <table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff; border-radius:6px; overflow:hidden;">
+          
+          <!-- Header -->
+          <tr>
+            <td style="background:#0f9d58; color:#ffffff; padding:20px;">
+              <h2 style="margin:0;">🛒 Your Order Invoice</h2>
+              <p style="margin:5px 0 0;">Thank you for your purchase!</p>
+            </td>
+          </tr>
+
+          <!-- Customer Info -->
+          <tr>
+            <td style="padding:20px;">
+              <h3 style="margin:0 0 10px;">Billing Details</h3>
+              <p style="margin:4px 0;"><strong>Name:</strong> ${customerName}</p>
+              <p style="margin:4px 0;"><strong>Email:</strong> ${customerEmail}</p>
+              <p style="margin:4px 0;"><strong>Phone:</strong> ${customerPhone}</p>
+              <p style="margin:4px 0;"><strong>Address:</strong> ${customerAddress},${city}</p>
+              <p style="margin:4px 0;"><strong>Order Date:</strong> ${new Date().toDateString()}</p>
+              <p style="margin:4px 0;"><strong>Order ID:</strong> ${customerOrderId}</p>
+              <p><strong>Payment Status:</strong> Cash on Delivery</p>
+            </td>
+          </tr>
+
+          <!-- Product Table -->
+          <tr>
+            <td style="padding:0 20px 20px;">
+              <table width="100%" cellpadding="8" cellspacing="0" style="border-collapse:collapse;">
+                <thead>
+                  <tr style="background:#f0f0f0;">
+                    <th align="left">Product</th>
+                    <th align="center">Qty</th>
+                    <th align="right">Price</th>
+                    <th align="right">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Repeat this row for each product -->
+                  <tr>
+                    <td>{{productName}}</td>
+                    <td align="center">{{quantity}}</td>
+                    <td align="right">৳ {{price}}</td>
+                    <td align="right">৳ {{itemTotal}}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Price Summary -->
+          <tr>
+            <td style="padding:0 20px 20px;">
+              <table width="100%" cellpadding="6">
+                <tr>
+                  <td align="right">Subtotal:</td>
+                  <td align="right">৳ ${checkoutSum}</td>
+                </tr>
+                <tr>
+                  <td align="right">Delivery Charge:</td>
+                  <td align="right">৳ ${deliveryCharge}</td>
+                </tr>
+                <tr>
+                  <td align="right">Discount:</td>
+                  <td align="right">- ৳ ${discount}</td>
+                </tr>
+                <tr>
+                  <td align="right"><strong>Total Payable:</strong></td>
+                  <td align="right"><strong>৳ ${totalPrice}</strong></td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background:#f9f9f9; padding:15px; text-align:center; font-size:13px;">
+              <p style="margin:0;">If you have any questions, contact us at</p>
+              <p style="margin:4px 0;"><strong>E-commerce@gmail.com</strong></p>
+              <p style="margin:8px 0 0;">© ${new Date().getFullYear()} Mern Ecommerce. All rights reserved.</p>
+            </td>
+          </tr>
+
+        </table>
+
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>
+ `
+}
+
+module.exports = {otpTemplate , orderInvoice}
