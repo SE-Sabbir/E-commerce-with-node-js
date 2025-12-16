@@ -4,6 +4,7 @@ const { orderInvoice } = require("../helpers/allTemplate")
 const sendMail = require("../helpers/sendMail")
 const cartModel = require("../models/cartModel")
 const cuponModel = require("../models/cuponModel")
+const orderModel = require("../models/orderModel")
 
 // ---------------------------------checkout controller--------------------------------
 const checkout_controller = async(req , res)=>{
@@ -36,6 +37,20 @@ const checkout_controller = async(req , res)=>{
         const cartItems = existProductCart.cartItem
         sendMail(customerEmail , 'Order Invoice' , orderInvoice(customerName ,customerEmail , customerPhone , customerAddress , city , customerOrderId , cartItems , checkoutSum , deliveryCharge , discount , totalPrice) )
         
+        // -----save to db
+        await new orderModel({
+            customerName,
+            customerEmail,
+            customerPhone,
+            customerAddress,
+            city,
+            comment,
+            customerOrderId,
+            productPrice:checkoutSum,
+            discountPrice:discount,
+            totalPrice,
+            productInfo:existProductCart
+        }).save()
 
         res.status(200).json({productInfo:existProductCart , productPrice:checkoutSum , deliveryCharge , cuponDiscount:discount , totalPrice})
     }
