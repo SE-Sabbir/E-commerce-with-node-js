@@ -27,10 +27,9 @@ const checkout_controller = async(req , res)=>{
         const checkoutSum = existProductCart.cartItem.reduce((hate, nextValue)=>{
             return hate + (nextValue.productId.discountPrice*nextValue.qty)
         },0)
-        console.log(checkoutSum)
+        // ----- sum total price
         const discount = cuponData?.discountPrice || 0
         const totalPrice = (checkoutSum+deliveryCharge)-discount
-        console.log(totalPrice)
 
         // -----send purchase invoce to email
         const customerOrderId = generateOrderId()
@@ -51,7 +50,9 @@ const checkout_controller = async(req , res)=>{
             totalPrice,
             productInfo:existProductCart
         }).save()
-
+        // -----delete cart----------
+        await cartModel.findByIdAndDelete({_id:cartId})
+        // -----data send to frontend
         res.status(200).json({productInfo:existProductCart , productPrice:checkoutSum , deliveryCharge , cuponDiscount:discount , totalPrice})
     }
     catch(err){
@@ -60,4 +61,34 @@ const checkout_controller = async(req , res)=>{
     }
 }
 
-module.exports = {checkout_controller}
+// ---------------------------------get all order controller--------------------------------
+const get_allOrder = async(req , res)=>{
+    try{
+        const allOrder = await orderModel.find()
+        res.status(200).json(allOrder)
+    }
+    catch(err){
+        console.log(err)
+        res.status(500).send(`Internal Server Error ${err}`)
+    }
+}
+
+// ---------------------------------get all order controller--------------------------------
+const get_singleOrder =async(req , res)=>{
+    try{
+        const {customerOrderId} = req.body
+        if(!customerOrderId) return res.status(401).send('required customer Order Id')
+        const existOrderList = await orderModel.findOne({customerOrderId})
+
+        if(!existOrderList) return res.status(404).send('Not found any Order')
+        res.status(200).json(existOrderList)
+    }
+    catch(err){
+        console.log(err)
+        res.status(500).send(`Internal Server Error ${err}`)
+    }
+}
+
+
+
+module.exports = {checkout_controller , get_allOrder , get_singleOrder}
