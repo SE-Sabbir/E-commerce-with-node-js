@@ -15,11 +15,9 @@ const add_to_cart = async(req , res)=>{
                     (dbcart)=> dbcart.productId == item.productId && dbcart.varient == item.varient  //--- check db product Id and new add product Id match
                 )
                 if(exisistproduct){
-                    console.log('kaj hocca')
                     exisistproduct.qty += 1  //--- if found exisisproduct then incease qty number +1
                 }
                 else{
-                    console.log('kaj hocca na')
                     exisistcart.cartItem.push(item)   //---product id not match then add to new item on cartItem
                 }
             })
