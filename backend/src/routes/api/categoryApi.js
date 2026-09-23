@@ -7,7 +7,8 @@ const upload = multer({ dest: 'uploads/' })
 const categoryApi = express.Router()
 
 categoryApi.post('/add-category',upload.single('categoryImage') , add_category)
-categoryApi.get('/all-category' ,jwtVerification ,checkRole(['admin', 'staff']), get_all_category)
+categoryApi.get('/all-category', get_all_category)
+// categoryApi.get('/all-category' ,jwtVerification ,checkRole(['admin', 'staff']), get_all_category)
 categoryApi.post('/update-category-status' ,jwtVerification, update_category_status)
 categoryApi.delete('/delete-category' ,jwtVerification, delete_category)
 

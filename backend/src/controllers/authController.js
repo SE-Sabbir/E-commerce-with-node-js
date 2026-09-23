@@ -145,6 +145,7 @@ const login_controller = async (req , res)=>{
             { expiresIn: '1h' });
 
             const userInfo = {
+                userId:exisistUser._id,
                 userName:exisistUser.userName,
                 email:exisistUser.email,
                 phone:exisistUser.phone,
