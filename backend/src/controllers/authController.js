@@ -125,16 +125,15 @@ const reset_password = async (req , res)=>{
 // ------------------------Login Controller---------------------------
 const login_controller = async (req , res)=>{
     try{
-        const {email , password} = req.body
+        const {email , password} = req.body || req.query
 
-        if(!emailRegex.test(email)) return res.status(401).send('email is not valid')
-        if(!passwordRegex.test(password)) return res.status(401).send('Password is not valid')
-
+        if(!emailRegex.test(email)) return res.status(400).json({message:'email is not valid'})
+        if(!passwordRegex.test(password)) return res.status(400).json({message:'Password is not valid'})
         const exisistUser = await authModel.findOne({email})
-        if(!exisistUser) return res.status(401).send('User not registerd')
+        if(!exisistUser) return res.status(401).json({message:'User not registered'})
 
          const match = await bcrypt.compare(password, exisistUser.password);
-         if(match == false) return res.status(401).send('Wrong password')
+         if(match == false) return res.status(401).json({message:'Wrong password'})
 
         // ---------jwt token------
             const token = jwt.sign({
@@ -153,10 +152,10 @@ const login_controller = async (req , res)=>{
                 avatar:exisistUser.avatar
             }
 
-            res.status(200).send({userInfo:userInfo ,accessToken:token})
+            res.status(200).json({userInfo:userInfo ,accessToken:token})
     }
     catch(err){
-        res.status(500).send('Internal Server Error')
+        res.status(500).json({message:'Internal Server Error'})
     }
 }
 // -----------------------update profile-------------------------
