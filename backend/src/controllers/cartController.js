@@ -4,8 +4,7 @@ const productModel = require("../models/productModel")
 // ---------------------------add to cart controller-----------------------------
 const add_to_cart = async(req , res)=>{
     try{
-        const{creatorId , cartItem} = req.body 
-        if(!creatorId || !cartItem) return res.status(404).send('creator id and cartItem required')
+        const{creatorId , cartItem , action} = req.body || req.query
         const exisistcart = await cartModel.findOne({creatorId}) //---find from db with userId
 
         //--------if find from db then 
@@ -15,9 +14,10 @@ const add_to_cart = async(req , res)=>{
                     (dbcart)=> dbcart.productId == item.productId && dbcart.varient == item.varient  //--- check db product Id and new add product Id match
                 )
                 if(exisistproduct){
-                    exisistproduct.qty += 1  //--- if found exisisproduct then incease qty number +1
+                    exisistproduct.qty += action === 'decrease' ? -1 : 1
+                    if(exisistproduct.qty < 1) exisistproduct.qty = 1
                 }
-                else{
+                else if(action !== 'decrease'){
                     exisistcart.cartItem.push(item)   //---product id not match then add to new item on cartItem
                 }
             })
