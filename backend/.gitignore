@@ -1,1 +1,77 @@
-node_modules
+# =========================================================================
+# Dependencies
+# =========================================================================
+# Coordinates packages downloaded by npm, yarn, and pnpm. Never commit these.
+node_modules/
+/node_modules
+*/node_modules/
+jspm_packages/
+bower_components/
+
+# =========================================================================
+# Environment Variables & Secrets
+# =========================================================================
+# Block secret API keys, database credentials, and passwords
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env
+*.env.local
+
+# =========================================================================
+# Build and Output Directories
+# =========================================================================
+# Frontend production builds (Vite, Create React App, Next.js)
+dist/
+build/
+.next/
+out/
+.docusaurus/
+
+# Backend/TypeScript compiled output
+bin/
+obj/
+*.tsbuildinfo
+
+# =========================================================================
+# Logs and Debugging
+# =========================================================================
+# Prevent system/runtime error log flooding
+lh.errors
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# =========================================================================
+# Testing and Coverage
+# =========================================================================
+# Test results and coverage reports
+coverage/
+*.lcov
+.nyc_output
+
+# =========================================================================
+# IDEs, Text Editors, and OS-Specific Files
+# =========================================================================
+# Editor configurations (unless specifically shared by your team)
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Operating system noise
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Icon?

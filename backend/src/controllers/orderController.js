@@ -9,7 +9,7 @@ const orderModel = require("../models/orderModel")
 // ---------------------------------checkout controller--------------------------------
 const checkout_controller = async(req , res)=>{
     try{
-        const {customerName , customerPhone, customerEmail , customerAddress , city, comment, cupon, cartId} = req.body
+        const {customerName , customerPhone, customerEmail , customerAddress , city, comment, cupon, cartId} = req.body || req.query
         if(!customerName || !customerPhone || !customerEmail || !customerAddress || !city || !cartId) return res.status(404).send('All fields required')
         
         if(!emailRegex.test(customerEmail)) return res.status(401).send('This email is not valid')
@@ -53,7 +53,7 @@ const checkout_controller = async(req , res)=>{
         // -----delete cart----------
         await cartModel.findByIdAndDelete({_id:cartId})
         // -----data send to frontend
-        res.status(200).json({productInfo:existProductCart , productPrice:checkoutSum , deliveryCharge , cuponDiscount:discount , totalPrice})
+        res.status(200).json({productInfo:existProductCart , orderId:customerOrderId , productPrice:checkoutSum , deliveryCharge , cuponDiscount:discount , totalPrice})
     }
     catch(err){
         console.log(err)
@@ -73,10 +73,10 @@ const get_allOrder = async(req , res)=>{
     }
 }
 
-// ---------------------------------get all order controller--------------------------------
+// ---------------------------------get single order controller--------------------------------
 const get_singleOrder =async(req , res)=>{
     try{
-        const {customerOrderId} = req.body
+        const {customerOrderId} = req.body || req.query
         if(!customerOrderId) return res.status(401).send('required customer Order Id')
         const existOrderList = await orderModel.findOne({customerOrderId})
 
@@ -88,7 +88,19 @@ const get_singleOrder =async(req , res)=>{
         res.status(500).send(`Internal Server Error ${err}`)
     }
 }
+// ---------------------------------get last orderId controller--------------------------------
+const get_orderId = async(req , res)=>{
+    try{
+        const {creatorId} = req.body || req.query
+        if(!creatorId) return res.status(401).send('required creator Id')
+        const existOrderId = await orderModel.find({creatorId}).sort({createdAt:-1}).limit(1)
+        if(!existOrderId) return res.status(404).send('Not found any Order')
+        res.status(200).json(existOrderId)
+    }
+    catch(err){
+        console.log(err)
+        res.status(500).send(`Internal Server Error ${err}`)
+    }
+}
 
-
-
-module.exports = {checkout_controller , get_allOrder , get_singleOrder}
+module.exports = {checkout_controller , get_allOrder , get_singleOrder , get_orderId}

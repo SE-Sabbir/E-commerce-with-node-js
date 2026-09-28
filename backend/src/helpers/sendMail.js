@@ -6,15 +6,15 @@ const transporter = nodemailer.createTransport({
   port: 587,
   secure: false, // true for 465, false for other ports
   auth: {
-    user: "sabbirhp450@gmail.com",
-    pass: "gerx jivg fnzg ofss",
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
   },
 });
 
 // _______send mail_______
 const sendMail =async (mailTo , mailSub , mailTemplate)=>{
     const info = await transporter.sendMail({
-        from: '"MERN E-commerce" <sabbirhp450@gmail.com>',
+        from: `"MERN E-commerce" <${process.env.EMAIL_USER}>`,
         to: mailTo,
         subject: mailSub,
         html: mailTemplate,
