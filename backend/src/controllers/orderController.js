@@ -88,14 +88,14 @@ const get_singleOrder =async(req , res)=>{
         res.status(500).json({message:'Internal Server Error'})
     }
 }
-// ---------------------------------get last orderId controller--------------------------------
-const get_orderId = async(req , res)=>{
+// ---------------------------------track order controller--------------------------------
+const get_orderStatus = async(req , res)=>{
     try{
-        const {creatorId} = req.body || req.query
-        if(!creatorId) return res.status(401).json({message:'required creator Id'})
-        const existOrderId = await orderModel.find({creatorId}).sort({createdAt:-1}).limit(1)
-        if(!existOrderId) return res.status(404).json({message:'Not found any Order'})
-        res.status(200).json(existOrderId)
+        const {customerOrderId} = req.body || req.query
+        if(!customerOrderId) return res.status(401).json({message:'required customer Order Id'})
+        const existOrderList = await orderModel.findOne({customerOrderId})
+        if(!existOrderList) return res.status(404).json({message:'Not found any Order'})
+        res.status(200).json({orderId:existOrderList.customerOrderId , orderStatus:existOrderList.orderStatus})
     }
     catch(err){
         console.log(err)
@@ -103,4 +103,4 @@ const get_orderId = async(req , res)=>{
     }
 }
 
-module.exports = {checkout_controller , get_allOrder , get_singleOrder , get_orderId}
+module.exports = {checkout_controller , get_allOrder , get_singleOrder , get_orderStatus}
