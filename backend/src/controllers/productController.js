@@ -67,10 +67,10 @@ const product_Controller = async (req, res) => {
       SKU:skugen,
     }).save()
 
-    res.status(200).send("product add successfull");
+    res.status(200).json({message:'Product Upload Successfull'})
   } catch (err) {
     console.log(err);
-    res.status(500).send(`Internal Server Error${err}`);
+    res.status(500).json({message:'Internal Server Error'})
   }
 };
 
@@ -78,28 +78,28 @@ const product_Controller = async (req, res) => {
 const update_Status = async(req , res)=>{
   try{
     const {productId , productStatus} = req.body
-    if(!productId) return res.status(401).send('Product Id Required')
-    if(productStatus !== "approved" && productStatus !== "cancel") return res.status(401).send('Please Select approved or cancel')
+    if(!productId) return res.status(401).json({message:'Product Id Required'})
+    if(productStatus !== "approved" && productStatus !== "cancel") return res.status(401).json({message:'Please Select approved or cancel'})
 
     const findProduct = await productModel.findByIdAndUpdate(productId , {adminApproval:productStatus})
     
-    if(!findProduct) return res.status(404).send('Product not found on this Product Id')
-      res.status(200).send('Product Status Update Successfull')
+    if(!findProduct) return res.status(404).json({message:'Product not found on this Product Id'})
+      res.status(200).json({message:'Product Status Update Successfull'})
   }
   catch(err){
-    res.status(500).send(`Internal Server Error${err}`)
+    res.status(500).json({message:'Internal Server Error'})
   }
 }
 // ----------------Delete Product Controller------------------
 const delete_product = async(req , res)=>{
   try{
     const {productId} = req.body
-    if(!productId) return res.status(401).send('Product Id Required')
+    if(!productId) return res.status(401).json({message:'Product Id Required'})
     await productModel.findByIdAndDelete(productId)
-  res.status(200).send('Product Delete Successfull')
+  res.status(200).json({message:'Product Delete Successfull'})
   }
   catch(err){
-    res.status(500).send(`Internal Server Error${err}`)
+    res.status(500).json({message:'Internal Server Error'})
   }
 }
 
@@ -121,10 +121,10 @@ const dashboard_product =async (req , res)=>{
     if(sortBy == 'DASC') sortByPrice.discountPrice = -1 //--filter price sortBy high to low
 
     const showProduct = await productModel.find(filterBy).limit(limitPerPage).skip(skipProduct).sort(sortByPrice).select('discountPrice')
-    res.status(200).send(showProduct)
+    res.status(200).json(showProduct)
   }
   catch(err){
-        res.status(500).send(`Internal Server Error${err}`)
+        res.status(500).json({message:'Internal Server Error'})
   }
 }
 // ----------------Get Public Product Controller------------------
@@ -145,10 +145,10 @@ const public_product =async (req , res)=>{
     if(sortBy == 'DASC') sortByPrice.discountPrice = -1 //--filter price sortBy high to low
 
     const showProduct = await productModel.find(filterBy).limit(limitPerPage).skip(skipProduct).sort(sortByPrice).select('title thumbnail slug discountPrice')
-    res.status(200).send(showProduct)
+    res.status(200).json(showProduct)
   }
   catch(err){
-    res.status(500).send(`Internal Server Error${err}`)
+    res.status(500).json({message:'Internal Server Error'})
   }
 }
 // ----------------Get single Product Controller------------------
@@ -156,10 +156,10 @@ const get_single_product = async (req , res)=>{
   try{
     const {slug} = req.params  //---getting data from client
     const exisitProduct = await productModel.findOne({slug}) //--- find product from db with slug
-    res.status(200).send(exisitProduct)
+    res.status(200).json(exisitProduct)
   }
   catch(err){
-    res.status(500).send(`Internal Server Error${err}`)
+    res.status(500).json({message:'Internal Server Error'})
   }
 }
 
@@ -169,14 +169,14 @@ const review_product = async(req , res)=>{
     // ------get data from body
     const {productId , reviewComment} = req.body
     // ------set review
-    if(!mongoose.Types.ObjectId.isValid(reviewComment.reviewId)) return res.status(404).send('Invalid reviewer User Id') //--reviewer id check
+    if(!mongoose.Types.ObjectId.isValid(reviewComment.reviewId)) return res.status(404).json({message:'Invalid reviewer User Id'}) //--reviewer id check
     const exisitProduct = await productModel.findById(productId) //--product find
     exisitProduct.review.push(reviewComment)  //--product push and update
     exisitProduct.save()  //--product save to db
-    res.status(200).send('review add successfull')
+    res.status(200).json({message:'review add successfull'})
   }
   catch(err){
-    res.status(500).send(`Internal Server Error${err}`)
+    res.status(500).json({message:'Internal Server Error'})
   }
 }
 

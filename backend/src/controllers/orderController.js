@@ -10,14 +10,14 @@ const orderModel = require("../models/orderModel")
 const checkout_controller = async(req , res)=>{
     try{
         const {customerName , customerPhone, customerEmail , customerAddress , city, comment, cupon, cartId} = req.body || req.query
-        if(!customerName || !customerPhone || !customerEmail || !customerAddress || !city || !cartId) return res.status(404).send('All fields required')
+        if(!customerName || !customerPhone || !customerEmail || !customerAddress || !city || !cartId) return res.status(404).json({message:'All fields required'})
         
-        if(!emailRegex.test(customerEmail)) return res.status(401).send('This email is not valid')
+        if(!emailRegex.test(customerEmail)) return res.status(401).json({message:'Please provide a valid email address'})
         
         let cuponData = null
         if(cupon){
             cuponData = await cuponModel.findOne({cuponName:cupon})
-            if(!cuponData) return res.status(401).send('cupon is not valid')
+            if(!cuponData) return res.status(401).json({message:'cupon is not valid'})
         }
         // -----delivery charge according the district
         let deliveryCharge = 80
@@ -57,7 +57,7 @@ const checkout_controller = async(req , res)=>{
     }
     catch(err){
         console.log(err)
-        res.status(500).send(`Internal Server Error ${err}`)
+        res.status(500).json({message:'Internal Server Error'})
     }
 }
 
@@ -69,7 +69,7 @@ const get_allOrder = async(req , res)=>{
     }
     catch(err){
         console.log(err)
-        res.status(500).send(`Internal Server Error ${err}`)
+        res.status(500).json({message:'Internal Server Error'})
     }
 }
 
@@ -77,29 +77,29 @@ const get_allOrder = async(req , res)=>{
 const get_singleOrder =async(req , res)=>{
     try{
         const {customerOrderId} = req.body || req.query
-        if(!customerOrderId) return res.status(401).send('required customer Order Id')
+        if(!customerOrderId) return res.status(401).json({message:'required customer Order Id'})
         const existOrderList = await orderModel.findOne({customerOrderId})
 
-        if(!existOrderList) return res.status(404).send('Not found any Order')
+        if(!existOrderList) return res.status(404).json({message:'Not found any Order'})
         res.status(200).json(existOrderList)
     }
     catch(err){
         console.log(err)
-        res.status(500).send(`Internal Server Error ${err}`)
+        res.status(500).json({message:'Internal Server Error'})
     }
 }
 // ---------------------------------get last orderId controller--------------------------------
 const get_orderId = async(req , res)=>{
     try{
         const {creatorId} = req.body || req.query
-        if(!creatorId) return res.status(401).send('required creator Id')
+        if(!creatorId) return res.status(401).json({message:'required creator Id'})
         const existOrderId = await orderModel.find({creatorId}).sort({createdAt:-1}).limit(1)
-        if(!existOrderId) return res.status(404).send('Not found any Order')
+        if(!existOrderId) return res.status(404).json({message:'Not found any Order'})
         res.status(200).json(existOrderId)
     }
     catch(err){
         console.log(err)
-        res.status(500).send(`Internal Server Error ${err}`)
+        res.status(500).json({message:'Internal Server Error'})
     }
 }
 

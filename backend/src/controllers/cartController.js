@@ -22,7 +22,7 @@ const add_to_cart = async(req , res)=>{
                 }
             })
             await exisistcart.save()   //---cart item save to db
-            return res.status(200).send('updated product cart')
+            return res.status(200).json({message:'updated product cart'})
         }
 
         // -------if not find then direct save to db
@@ -30,10 +30,10 @@ const add_to_cart = async(req , res)=>{
             creatorId,
             cartItem
         }).save()   //--- cartItem save to db
-        res.status(200).send('add to cart success')
+        res.status(200).json({message:'add to cart success'})
     }
     catch(err){
-        res.status(500).send(`Internal Server Error${err}`)
+        res.status(500).json({message:'Internal Server Error'})
     }
 }
 
@@ -41,15 +41,15 @@ const add_to_cart = async(req , res)=>{
 const delete_cart = async(req , res)=>{
     try{
         const {creatorId , productId} = req.body
-        if(!creatorId || !productId) return res.status(404).send('creator id and product id required')
+        if(!creatorId || !productId) return res.status(404).json({message:'creator id and product id required'})
 
         await cartModel.updateOne(
             {creatorId},{$pull:{cartItem:{_id:productId}}}  //---find by userId and delete item from cartItem with id
         )
-        res.status(200).send('cart item delete success')
+        res.status(200).json({message:'cart item delete success'})
     }
     catch(err){
-        res.status(500).send(`Internal Server Error ${err}`)
+        res.status(500).json({message:'Internal Server Error'})
     }
 }
 
@@ -57,7 +57,7 @@ const delete_cart = async(req , res)=>{
 const get_cart = async(req , res)=>{
     try{
         const creatorId = req.body?.creatorId || req.query?.creatorId
-        if(!creatorId) return res.status(400).send('creator id required')
+        if(!creatorId) return res.status(400).json({message:'creator id required'})
         // ---find product with userId and populate them with select
         const exisistcartdata = await cartModel.findOne({creatorId}).populate({path:'cartItem.productId' , select:'title thumbnail discountPrice'})
         if(!exisistcartdata) return res.status(200).json({cartItem:[] , total:0})  //---if not found then return empty array and total 0
@@ -67,11 +67,11 @@ const get_cart = async(req , res)=>{
             const qty = nextNo.qty || 0  //---if qty not found then return 0
             return hate + (price * qty)  //---total qty price sum
         },0)
-        res.status(200).send({cartItem:exisistcartdata , total:sum})
+        res.status(200).json({cartItem:exisistcartdata , total:sum})
     }
     catch(err){
         console.log(err)
-        res.status(500).send(`Internal Server Error ${err}`)
+        res.status(500).json({message:'Internal Server Error'})
     }
 }
 

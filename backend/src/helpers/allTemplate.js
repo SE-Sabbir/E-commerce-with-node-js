@@ -99,7 +99,7 @@ const otpTemplate =(userName , randomOtp)=>{
           Click the button below to verify your email or enter the OTP code on
           the verification page.  
           <br /><br />
-          <a href=${'http://localhost:5173/OtpVerification'} class="verify-btn">Verify Email</a>
+          <a href=${'http://localhost:3000/verifyotp'} class="verify-btn">Verify Email</a>
         </p>
 
         <p style="margin-top: 25px; color: #666;">

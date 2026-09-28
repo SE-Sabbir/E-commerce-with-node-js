@@ -27,7 +27,7 @@ const authShcema = new mongoose.Schema({
     },
     address:{
         type:String,
-        required:true
+        default:null
     },
     userRole:{
         type:String,
