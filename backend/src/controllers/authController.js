@@ -31,7 +31,7 @@ const fs = require('fs')
 
         // _______generate otp and send to email_________
         const sendOtp = generateNumOTP()
-        sendMail(email , 'Verify OTP' , otpTemplate(userName , sendOtp) )
+        await sendMail(email , 'Verify OTP' , otpTemplate(userName , sendOtp) )
         
         const hasPassword = await bcrypt.hash(password, 10);
         // _______ save to mongodb_________
@@ -92,7 +92,7 @@ const resend_otp = async (req , res)=>{
         exisistuser.expireOtpTime = expireTime
         await exisistuser.save()
 
-        sendMail(email , 'Resend Verify OTP' , otpTemplate(exisistuser.userName , otp) )
+        await sendMail(email , 'Resend Verify OTP' , otpTemplate(exisistuser.userName , otp) )
 
         res.status(200).json({message:'Resend otp send succesfull'})
             // res.status(200).send('Resend otp send succesful')

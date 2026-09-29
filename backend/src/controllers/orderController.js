@@ -34,7 +34,7 @@ const checkout_controller = async(req , res)=>{
         // -----send purchase invoce to email
         const customerOrderId = generateOrderId()
         const cartItems = existProductCart.cartItem
-        sendMail(customerEmail , 'Order Invoice' , orderInvoice(customerName ,customerEmail , customerPhone , customerAddress , city , customerOrderId , cartItems , checkoutSum , deliveryCharge , discount , totalPrice) )
+        await sendMail(customerEmail , 'Order Invoice' , orderInvoice(customerName ,customerEmail , customerPhone , customerAddress , city , customerOrderId , cartItems , checkoutSum , deliveryCharge , discount , totalPrice) )
         
         // -----save to db
         await new orderModel({
