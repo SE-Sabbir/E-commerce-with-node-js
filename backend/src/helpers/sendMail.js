@@ -1,36 +1,27 @@
-const nodemailer = require('nodemailer');
+const { Resend } = require('resend');
 
-// _______Nodemailer Config________
-const transporter = nodemailer.createTransport({
-  host: "smtp.gmail.com",
-  port: 587,               // 💡 Changed from 465 to 587
-  secure: false,          // 💡 false for port 587 (uses STARTTLS)
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS, // 16-character Google App Password
-  },
-  tls: {
-    rejectUnauthorized: false, // Prevents self-signed cert blocking
-  },
-  connectionTimeout: 20000, // Extend timeout for Render server spin-ups
-  greetingTimeout: 20000,
-  socketTimeout: 20000,
-});
+const resend = new Resend(process.env.RESEND_API_KEY);
 
-// _______Send Mail_______
 const sendMail = async (mailTo, mailSub, mailTemplate) => {
   try {
-    const info = await transporter.sendMail({
-      from: `"MERN E-commerce" <${process.env.EMAIL_USER}>`,
-      to: mailTo,
-      subject: mailSub,
-      html: mailTemplate,
+    const data = await resend.emails.send({
+      // Sender Name & Address
+      from: 'MERN E-commerce <onboarding@resend.dev>', 
+      
+      // Dynamic Recipient Email from your controller
+      to: mailTo, 
+      
+      // Dynamic Subject Line
+      subject: mailSub, 
+      
+      // Custom HTML template (Order invoice, OTP template, etc.)
+      html: mailTemplate, 
     });
 
-    console.log("Message sent:", info.messageId);
-    return info;
+    console.log("✅ Email sent successfully:", data.id);
+    return data;
   } catch (error) {
-    console.error("Nodemailer error on Render:", error.message);
+    console.error("❌ Resend API Error:", error.message || error);
     throw error;
   }
 };
